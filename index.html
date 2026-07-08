@@ -1,0 +1,352 @@
+<div id="root"></div>
+<style>
+  :root{
+    --forest:#1B3B2F;
+    --forest-dark:#12281F;
+    --moss:#4C7A5B;
+    --sage:#DCE6DA;
+    --gold:#AD8A4D;
+    --gold-light:#D4B96A;
+    --clay:#9C5A3C;
+    --cream:#FAFAF7;
+    --text-dark:#20291F;
+    --text-muted:#5B665C;
+  }
+  *{box-sizing:border-box;}
+  #root{
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,0.04), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(255,255,255,0.03), transparent 45%),
+      var(--forest);
+    color: var(--cream);
+    min-height: 620px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 32px 16px;
+  }
+  .stage{
+    width:100%;
+    max-width: 640px;
+  }
+  .eyebrow{
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin: 0 0 10px 0;
+    text-align:center;
+  }
+  h1{
+    font-size: 34px;
+    margin: 0 0 8px 0;
+    text-align:center;
+    line-height:1.15;
+  }
+  .subtitle{
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    text-align:center;
+    color: var(--sage);
+    font-size: 15px;
+    font-style: italic;
+    margin: 0 0 28px 0;
+    line-height:1.5;
+  }
+  .card{
+    background: var(--cream);
+    color: var(--text-dark);
+    border-radius: 14px;
+    padding: 30px 30px 26px 30px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    position: relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:6px;
+    background: linear-gradient(var(--gold), var(--moss));
+  }
+  .progress-row{
+    display:flex; align-items:center; justify-content:space-between;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    margin-bottom: 18px;
+  }
+  .progress-label{
+    font-size: 12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    color: var(--moss);
+  }
+  .dots{ display:flex; gap:6px; }
+  .dot{ width:9px; height:9px; border-radius:50%; background: #D8DED8; }
+  .dot.done{ background: var(--gold); }
+  .dot.current{ background: var(--forest); }
+
+  .scenario-tag{
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    display:inline-block;
+    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    color: var(--forest); background: var(--sage);
+    padding: 4px 10px; border-radius: 20px; margin-bottom: 14px;
+  }
+  .scenario-text{
+    font-size: 19px;
+    line-height: 1.55;
+    margin: 0 0 26px 0;
+    color: var(--text-dark);
+  }
+  .choices{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .choice-btn{
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    cursor:pointer;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 18px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    transition: transform .15s ease, box-shadow .15s ease;
+    background: var(--sage);
+    color: var(--forest);
+  }
+  .choice-btn .glyph{ font-size: 26px; }
+  .choice-btn:hover{ transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.12); }
+  .choice-btn.conflict{ background: #F1E4DD; color: var(--clay); }
+  .choice-btn:disabled{ cursor:default; opacity:1; }
+  .choice-btn:disabled:hover{ transform:none; box-shadow:none; }
+
+  .feedback{ text-align:center; }
+  .stamp-wrap{
+    display:flex; justify-content:center; margin: 6px 0 18px 0;
+  }
+  .stamp{
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    display:inline-block;
+    border: 4px solid currentColor;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transform: rotate(-6deg) scale(0.6);
+    opacity: 0;
+    animation: stampIn .45s cubic-bezier(.2,1.4,.4,1) forwards .05s;
+  }
+  .stamp.valid{ color: var(--moss); }
+  .stamp.conflict{ color: var(--clay); }
+  @keyframes stampIn{
+    0%{ transform: rotate(-6deg) scale(2.2); opacity:0; }
+    60%{ transform: rotate(-6deg) scale(0.92); opacity:1; }
+    100%{ transform: rotate(-6deg) scale(1); opacity:1; }
+  }
+  .verdict-note{
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    display:inline-block;
+    font-size: 13px; font-weight: 700; letter-spacing:0.5px;
+    padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .verdict-note.hit{ background: var(--sage); color: var(--forest); }
+  .verdict-note.miss{ background: #F1E4DD; color: var(--clay); }
+  .explanation{
+    font-size: 15.5px; line-height: 1.6; color: var(--text-dark);
+    background: #F3F4EF; border-radius: 10px; padding: 16px 18px; text-align:left;
+    margin-bottom: 22px;
+  }
+  .explanation b{ color: var(--forest); }
+  .next-btn, .cta-btn{
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    background: var(--forest); color: var(--cream);
+    border:none; border-radius: 8px; padding: 13px 26px;
+    font-size:14px; font-weight:700; letter-spacing:0.5px; cursor:pointer;
+    transition: background .15s ease;
+  }
+  .next-btn:hover, .cta-btn:hover{ background: var(--forest-dark); }
+
+  .intro-card{ text-align:center; }
+  .intro-list{
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    text-align:left; font-size:14.5px; color: var(--text-dark);
+    background:#F3F4EF; border-radius:10px; padding:18px 20px; margin: 20px 0 26px 0;
+    line-height:1.7;
+  }
+  .intro-list div{ margin-bottom:4px; }
+
+  .result-score{
+    width: 128px; height:128px; border-radius:50%;
+    background: var(--forest); color: var(--cream);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; margin: 4px auto 20px auto;
+    border: 5px solid var(--gold);
+  }
+  .result-score .num{ font-size: 40px; font-weight:800; line-height:1; }
+  .result-score .den{ font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; letter-spacing:1px; color: var(--sage); margin-top:2px; }
+  .badge-title{ font-size: 24px; color: var(--forest); margin: 0 0 10px 0; }
+  .badge-desc{
+    font-family:'Helvetica Neue', Arial, sans-serif; font-size:14.5px; color: var(--text-muted);
+    margin: 0 0 24px 0; line-height:1.6;
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+const ROUNDS = [
+  {
+    tag: "Situación A",
+    text: "El Estado convoca a la comunidad antes de autorizar una hidroeléctrica, entrega información clara y recoge opiniones vinculantes.",
+    correct: "valid",
+    explanation: "<b>Consulta válida.</b> Se cumple el Art. 398 de la Constitución: hubo consulta previa, la información fue transparente y las opiniones ciudadanas tuvieron incidencia real sobre la decisión."
+  },
+  {
+    tag: "Situación B",
+    text: "Se instala una cantera sin informar ni consultar a los habitantes.",
+    correct: "conflict",
+    explanation: "<b>Conflicto.</b> No hubo consulta previa ni acceso a información (arts. 86–88 y 398 CRE). Cualquier ciudadano puede presentar una acción de protección para exigir la reparación."
+  },
+  {
+    tag: "Situación C",
+    text: "Se construye una obra que afecta una fuente de agua, pero se realiza consulta previa y se modifican los planes según lo dicho por la comunidad.",
+    correct: "valid",
+    explanation: "<b>Consulta válida.</b> No basta con informar: aquí la opinión ciudadana tuvo efecto real sobre el proyecto, que es justamente lo que exige el derecho a la participación."
+  },
+  {
+    tag: "Situación D",
+    text: "Una empresa inicia exploración minera y solo informa por prensa, sin consulta directa.",
+    correct: "conflict",
+    explanation: "<b>Conflicto.</b> Informar por prensa no equivale a consultar. El Art. 398 exige un proceso de consulta directa con la comunidad, no una simple notificación pública."
+  }
+];
+
+function Badge({ score }) {
+  if (score === 4) return { title: "Defensor/a de la democracia ambiental", desc: "Distingues con precisión cuándo se respeta y cuándo se vulnera el derecho a la participación. ¡Excelente dominio de la CRE!" };
+  if (score >= 2) return { title: "Participante consciente", desc: "Tienes una buena noción del derecho a la participación, aunque conviene repasar algunos matices de la consulta previa." };
+  return { title: "Necesita repaso de la CRE", desc: "Vale la pena revisar los artículos 71–74, 86–88 y 398 de la Constitución para reconocer mejor estos casos." };
+}
+
+function App(){
+  const [stage, setStage] = useState("intro"); // intro | playing | result
+  const [round, setRound] = useState(0);
+  const [score, setScore] = useState(0);
+  const [answer, setAnswer] = useState(null); // 'valid' | 'conflict' | null
+
+  function start(){ setStage("playing"); setRound(0); setScore(0); setAnswer(null); }
+
+  function choose(choice){
+    if (answer) return;
+    setAnswer(choice);
+    if (choice === ROUNDS[round].correct) setScore(s => s + 1);
+  }
+
+  function next(){
+    if (round + 1 < ROUNDS.length){
+      setRound(r => r + 1);
+      setAnswer(null);
+    } else {
+      setStage("result");
+    }
+  }
+
+  if (stage === "intro"){
+    return (
+      <div className="stage">
+        <div className="eyebrow">Juego Interactivo</div>
+        <h1>Consulta o Conflicto</h1>
+        <p className="subtitle">Aprende cuándo se respeta y cuándo se vulnera el derecho a la participación en proyectos ambientales.</p>
+        <div className="card intro-card">
+          <div className="scenario-tag">Cómo se juega</div>
+          <div className="intro-list">
+            <div>Se te presentan 4 situaciones reales.</div>
+            <div>Decide si cada una fue: <b>✅ Consulta válida</b> o <b>❌ Conflicto</b>.</div>
+            <div>Cada acierto suma 1 punto. Al final recibes tu resultado.</div>
+          </div>
+          <button className="cta-btn" onClick={start}>Comenzar juego</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (stage === "playing"){
+    const r = ROUNDS[round];
+    return (
+      <div className="stage">
+        <div className="eyebrow">Juego Interactivo</div>
+        <h1>Consulta o Conflicto</h1>
+        <p className="subtitle">Aprende cuándo se respeta y cuándo se vulnera el derecho a la participación en proyectos ambientales.</p>
+        <div className="card">
+          <div className="progress-row">
+            <span className="progress-label">Ronda {round + 1} de {ROUNDS.length}</span>
+            <div className="dots">
+              {ROUNDS.map((_, i) => (
+                <span key={i} className={"dot" + (i < round ? " done" : i === round ? " current" : "")}></span>
+              ))}
+            </div>
+          </div>
+
+          {!answer && (
+            <React.Fragment>
+              <span className="scenario-tag">{r.tag}</span>
+              <p className="scenario-text">{r.text}</p>
+              <div className="choices">
+                <button className="choice-btn" onClick={() => choose("valid")}>
+                  <span className="glyph">✅</span> Consulta válida
+                </button>
+                <button className="choice-btn conflict" onClick={() => choose("conflict")}>
+                  <span className="glyph">❌</span> Conflicto
+                </button>
+              </div>
+            </React.Fragment>
+          )}
+
+          {answer && (
+            <div className="feedback">
+              <span className="scenario-tag">{r.tag}</span>
+              <p className="scenario-text">{r.text}</p>
+              <div className="stamp-wrap">
+                <span className={"stamp " + r.correct}>
+                  {r.correct === "valid" ? "Consulta válida" : "Conflicto"}
+                </span>
+              </div>
+              <span className={"verdict-note " + (answer === r.correct ? "hit" : "miss")}>
+                {answer === r.correct ? "✓ Acertaste" : "✗ No acertaste"}
+              </span>
+              <div className="explanation" dangerouslySetInnerHTML={{ __html: r.explanation }} />
+              <button className="next-btn" onClick={next}>
+                {round + 1 < ROUNDS.length ? "Siguiente ronda" : "Ver resultado"}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const badge = Badge({ score });
+  return (
+    <div className="stage">
+      <div className="eyebrow">Juego Interactivo</div>
+      <h1>Consulta o Conflicto</h1>
+      <p className="subtitle">Resultado final</p>
+      <div className="card" style={{textAlign:"center"}}>
+        <div className="result-score">
+          <span className="num">{score}</span>
+          <span className="den">DE {ROUNDS.length}</span>
+        </div>
+        <h2 className="badge-title">{badge.title}</h2>
+        <p className="badge-desc">{badge.desc}</p>
+        <button className="cta-btn" onClick={start}>Jugar de nuevo</button>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
